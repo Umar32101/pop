@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>POPZONE — PUBG Popularity Store</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold: #FFB800;
+  --gold-dim: #cc9200;
+  --orange: #FF6B1A;
+  --bg: #0a0a0c;
+  --bg2: #111116;
+  --bg3: #18181f;
+  --surface: #1e1e28;
+  --border: rgba(255,184,0,0.15);
+  --text: #f0ede6;
+  --muted: #888899;
+  --radius: 6px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Barlow', sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 2px; }
+
+/* ─── NAVBAR ─── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 40px;
+  height: 64px;
+  background: rgba(10,10,12,0.85);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  transition: height 0.3s, background 0.3s;
+}
+nav.scrolled { height: 52px; background: rgba(10,10,12,0.97); }
+.nav-logo {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 28px;
+  letter-spacing: 3px;
+  color: var(--gold);
+  text-decoration: none;
+}
+.nav-logo span { color: var(--text); }
+.nav-links { display: flex; gap: 32px; list-style: none; }
+.nav-links a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  position: relative;
+  transition: color 0.2s;
+}
+.nav-links a::after {
+  content: ''; position: absolute; left: 0; bottom: -4px;
+  width: 0; height: 1px; background: var(--gold);
+  transition: width 0.25s;
+}
+.nav-links a:hover { color: var(--gold); }
+.nav-links a:hover::after { width: 100%; }
+.nav-cta {
+  background: var(--gold);
+  color: #000;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900;
+  font-size: 14px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 9px 22px;
+  border: none;
+  cursor: pointer;
+  border-radius: var(--radius);
+  transition: background 0.2s, transform 0.15s;
+}
+.nav-cta:hover { background: var(--orange); transform: translateY(-1px); }
+
+/* ─── HERO ─── */
+.hero {
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  position: relative;
+  padding: 100px 40px 60px;
+  overflow: hidden;
+  text-align: center;
+}
+.hero-bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 40%, rgba(255,184,0,0.08) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 40% at 80% 70%, rgba(255,107,26,0.06) 0%, transparent 60%);
+}
+.hero-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(255,184,0,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,184,0,0.04) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(ellipse 80% 80% at 50% 40%, black 30%, transparent 80%);
+}
+.hero-content { position: relative; z-index: 2; max-width: 820px; }
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  border: 1px solid var(--border);
+  background: rgba(255,184,0,0.07);
+  padding: 6px 16px;
+  border-radius: 100px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 28px;
+  animation: fadeUp 0.6s ease both;
+}
+.hero-badge::before { content: '●'; font-size: 8px; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+.hero h1 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(64px, 12vw, 130px);
+  line-height: 0.92;
+  letter-spacing: 2px;
+  animation: fadeUp 0.6s 0.1s ease both;
+}
+.hero h1 .accent { color: var(--gold); display: block; }
+.hero-sub {
+  font-size: 18px;
+  color: var(--muted);
+  max-width: 520px;
+  margin: 20px auto 36px;
+  animation: fadeUp 0.6s 0.2s ease both;
+}
+.hero-buttons { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; animation: fadeUp 0.6s 0.3s ease both; }
+.btn-primary {
+  background: var(--gold);
+  color: #000;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900;
+  font-size: 16px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 14px 36px;
+  border: none;
+  cursor: pointer;
+  border-radius: var(--radius);
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.btn-primary::after {
+  content: ''; position: absolute; inset: 0;
+  background: rgba(255,255,255,0.15);
+  opacity: 0; transition: opacity 0.2s;
+}
+.btn-primary:hover { background: var(--orange); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255,107,26,0.35); }
+.btn-primary:hover::after { opacity: 1; }
+.btn-secondary {
+  background: transparent;
+  color: var(--text);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 14px 36px;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  border-radius: var(--radius);
+  transition: all 0.2s;
+}
+.btn-secondary:hover { border-color: var(--gold); color: var(--gold); }
+.hero-stats {
+  display: flex; gap: 48px; justify-content: center;
+  margin-top: 56px;
+  animation: fadeUp 0.6s 0.4s ease both;
+}
+.stat { text-align: center; }
+.stat-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 38px;
+  color: var(--gold);
+  line-height: 1;
+}
+.stat-label { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+
+@keyframes fadeUp { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
+
+/* ─── SECTION COMMONS ─── */
+section { padding: 80px 40px; }
+.section-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 12px;
+}
+.section-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(36px, 5vw, 58px);
+  letter-spacing: 1px;
+  line-height: 1;
+  margin-bottom: 16px;
+}
+.section-sub { color: var(--muted); max-width: 500px; font-size: 15px; }
+.section-head { margin-bottom: 52px; }
+
+/* ─── PACKAGES ─── */
+#packages { background: var(--bg2); }
+.packages-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.pkg-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 28px 24px;
+  cursor: pointer;
+  transition: all 0.25s;
+  position: relative;
+  overflow: hidden;
+}
+.pkg-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0;
+  height: 2px; background: var(--gold); transform: scaleX(0); transform-origin: left;
+  transition: transform 0.3s;
+}
+.pkg-card:hover { transform: translateY(-4px); border-color: rgba(255,184,0,0.4); box-shadow: 0 16px 40px rgba(0,0,0,0.4); }
+.pkg-card:hover::before { transform: scaleX(1); }
+.pkg-card.featured { border-color: var(--gold); }
+.pkg-card.featured::before { transform: scaleX(1); }
+.pkg-badge {
+  display: inline-block;
+  background: var(--gold);
+  color: #000;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 100px;
+  margin-bottom: 16px;
+}
+.pkg-amount {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 52px;
+  color: var(--gold);
+  line-height: 1;
+}
+.pkg-unit { font-size: 13px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 16px; }
+.pkg-price { font-size: 24px; font-weight: 700; margin-bottom: 6px; }
+.pkg-delivery { font-size: 12px; color: var(--muted); margin-bottom: 24px; }
+.pkg-btn {
+  width: 100%;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 11px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.pkg-card:hover .pkg-btn, .pkg-card.featured .pkg-btn { background: var(--gold); border-color: var(--gold); color: #000; }
+
+/* ─── CUSTOM ORDER ─── */
+#custom { background: var(--bg); }
+.custom-box {
+  max-width: 640px;
+  margin: 0 auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 40px;
+}
+.custom-box label { display: block; font-size: 12px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.custom-box input[type="number"], .custom-box input[type="text"] {
+  width: 100%; background: var(--bg2); border: 1px solid var(--border);
+  color: var(--text); font-size: 20px; font-family: 'Bebas Neue', sans-serif;
+  padding: 14px 18px; border-radius: var(--radius); outline: none;
+  transition: border-color 0.2s; margin-bottom: 20px; letter-spacing: 1px;
+}
+.custom-box input:focus { border-color: var(--gold); }
+.price-display {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 24px;
+}
+.price-display .label { font-size: 12px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+.price-display .amount { font-family: 'Bebas Neue', sans-serif; font-size: 32px; color: var(--gold); }
+
+/* ─── HOW IT WORKS ─── */
+#how { background: var(--bg2); }
+.steps { display: flex; gap: 0; max-width: 900px; margin: 0 auto; flex-wrap: wrap; }
+.step { flex: 1; min-width: 200px; padding: 32px 28px; position: relative; }
+.step:not(:last-child)::after {
+  content: '→';
+  position: absolute; right: -12px; top: 44px;
+  font-size: 20px; color: var(--border);
+}
+.step-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 64px;
+  color: rgba(255,184,0,0.1);
+  line-height: 1;
+  margin-bottom: 8px;
+}
+.step-icon { font-size: 28px; margin-bottom: 12px; }
+.step h3 {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  color: var(--text);
+}
+.step p { font-size: 14px; color: var(--muted); line-height: 1.5; }
+
+/* ─── REVIEWS ─── */
+#reviews { background: var(--bg); overflow: hidden; }
+.reviews-track-wrapper { overflow: hidden; }
+.reviews-track {
+  display: flex; gap: 16px;
+  animation: scrollTrack 28s linear infinite;
+  width: max-content;
+}
+.reviews-track:hover { animation-play-state: paused; }
+@keyframes scrollTrack { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.review-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 24px;
+  width: 280px;
+  flex-shrink: 0;
+  transition: border-color 0.2s;
+}
+.review-card:hover { border-color: rgba(255,184,0,0.35); }
+.review-stars { color: var(--gold); font-size: 13px; margin-bottom: 12px; letter-spacing: 2px; }
+.review-text { font-size: 14px; color: var(--muted); line-height: 1.6; margin-bottom: 16px; font-style: italic; }
+.review-author { font-size: 13px; font-weight: 600; color: var(--text); }
+.review-meta { font-size: 11px; color: var(--muted); }
+
+/* ─── PAYMENT ─── */
+#payment { background: var(--bg2); }
+.payment-grid {
+  display: flex; gap: 16px; flex-wrap: wrap; justify-content: center;
+  max-width: 700px; margin: 0 auto;
+}
+.payment-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 24px 32px;
+  display: flex; align-items: center; gap: 14px;
+  transition: all 0.2s;
+  min-width: 180px;
+}
+.payment-card:hover { border-color: rgba(255,184,0,0.4); transform: translateY(-2px); }
+.payment-icon { font-size: 32px; }
+.payment-name { font-weight: 600; font-size: 15px; }
+.payment-type { font-size: 11px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+
+/* ─── FOOTER ─── */
+footer {
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+  padding: 48px 40px 32px;
+}
+.footer-inner { max-width: 1100px; margin: 0 auto; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 32px; }
+.footer-brand .nav-logo { font-size: 24px; display: block; margin-bottom: 10px; }
+.footer-brand p { font-size: 13px; color: var(--muted); max-width: 240px; line-height: 1.6; }
+.footer-links h4 { font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 16px; }
+.footer-links ul { list-style: none; }
+.footer-links li { margin-bottom: 10px; }
+.footer-links a { font-size: 14px; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+.footer-links a:hover { color: var(--gold); }
+.footer-bottom { max-width: 1100px; margin: 32px auto 0; padding-top: 20px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+.footer-bottom p { font-size: 12px; color: var(--muted); }
+.socials { display: flex; gap: 16px; }
+.socials a { font-size: 18px; color: var(--muted); text-decoration: none; transition: color 0.15s, transform 0.15s; }
+.socials a:hover { color: var(--gold); transform: translateY(-2px); }
+
+/* ─── WHATSAPP FLOAT ─── */
+.wa-float {
+  position: fixed; bottom: 28px; right: 28px; z-index: 200;
+  width: 56px; height: 56px;
+  background: #25D366;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px;
+  box-shadow: 0 4px 20px rgba(37,211,102,0.4);
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  text-decoration: none;
+}
+.wa-float:hover { transform: scale(1.1); box-shadow: 0 8px 28px rgba(37,211,102,0.5); }
+
+/* ─── TOAST ─── */
+.toast {
+  position: fixed; bottom: 90px; right: 28px; z-index: 300;
+  background: var(--surface); border: 1px solid var(--gold);
+  color: var(--text); padding: 12px 20px; border-radius: var(--radius);
+  font-size: 13px; font-weight: 500;
+  transform: translateY(20px); opacity: 0;
+  transition: all 0.3s; pointer-events: none;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+
+/* ─── AVAILABILITY BADGE ─── */
+.avail { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 48px; }
+.avail-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; animation: pulse 2s infinite; }
+.avail-text { font-size: 12px; color: var(--muted); letter-spacing: 1px; }
+
+@media (max-width: 640px) {
+  nav { padding: 0 20px; }
+  .nav-links { display: none; }
+  section { padding: 60px 20px; }
+  .hero { padding: 100px 20px 60px; }
+  .hero-stats { gap: 28px; }
+  .steps { flex-direction: column; }
+  .step:not(:last-child)::after { display: none; }
+  .custom-box { padding: 24px; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">POP<span>ZONE</span></a>
+  <ul class="nav-links">
+    <li><a href="#packages">Packages</a></li>
+    <li><a href="#custom">Custom</a></li>
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#reviews">Reviews</a></li>
+    <li><a href="#payment">Payment</a></li>
+  </ul>
+  <button class="nav-cta" onclick="orderWhatsApp('General Inquiry')">Order Now</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-badge">🟢 Live & Taking Orders</div>
+    <h1>BUY PUBG<span class="accent">POPULARITY</span></h1>
+    <p class="hero-sub">Instant POP delivery. Fixed packages or custom amounts. Pakistan's most trusted source.</p>
+    <div class="hero-buttons">
+      <button class="btn-primary" onclick="document.getElementById('packages').scrollIntoView({behavior:'smooth'})">Browse Packages</button>
+      <button class="btn-secondary" onclick="orderWhatsApp('General Inquiry')">💬 Chat on WhatsApp</button>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-num">5K+</div><div class="stat-label">Orders Done</div></div>
+      <div class="stat"><div class="stat-num">99%</div><div class="stat-label">Satisfaction</div></div>
+      <div class="stat"><div class="stat-num">15min</div><div class="stat-label">Avg. Delivery</div></div>
+      <div class="stat"><div class="stat-num">24/7</div><div class="stat-label">Support</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- PACKAGES -->
+<section id="packages">
+  <div class="section-head">
+    <div class="section-label">Fixed Offers</div>
+    <div class="section-title">Choose Your Package</div>
+    <p class="section-sub">Pre-made bundles at the best rates. All delivered within 15 minutes.</p>
+  </div>
+  <div class="avail"><div class="avail-dot"></div><span class="avail-text">Currently available — order now</span></div>
+  <div class="packages-grid">
+    <div class="pkg-card" onclick="orderWhatsApp('10K POP — Rs. 200')">
+      <div class="pkg-amount">10K</div>
+      <div class="pkg-unit">Popularity Points</div>
+      <div class="pkg-price">Rs. 200</div>
+      <div class="pkg-delivery">⚡ Delivery in ~10 min</div>
+      <button class="pkg-btn">📲 Order via WhatsApp</button>
+    </div>
+    <div class="pkg-card featured" onclick="orderWhatsApp('25K POP — Rs. 450')">
+      <div class="pkg-badge">Most Popular</div>
+      <div class="pkg-amount">25K</div>
+      <div class="pkg-unit">Popularity Points</div>
+      <div class="pkg-price">Rs. 450</div>
+      <div class="pkg-delivery">⚡ Delivery in ~10 min</div>
+      <button class="pkg-btn">📲 Order via WhatsApp</button>
+    </div>
+    <div class="pkg-card" onclick="orderWhatsApp('50K POP — Rs. 850')">
+      <div class="pkg-amount">50K</div>
+      <div class="pkg-unit">Popularity Points</div>
+      <div class="pkg-price">Rs. 850</div>
+      <div class="pkg-delivery">⚡ Delivery in ~15 min</div>
+      <button class="pkg-btn">📲 Order via WhatsApp</button>
+    </div>
+    <div class="pkg-card" onclick="orderWhatsApp('100K POP — Rs. 1600')">
+      <div class="pkg-badge">Best Value</div>
+      <div class="pkg-amount">100K</div>
+      <div class="pkg-unit">Popularity Points</div>
+      <div class="pkg-price">Rs. 1,600</div>
+      <div class="pkg-delivery">⚡ Delivery in ~20 min</div>
+      <button class="pkg-btn">📲 Order via WhatsApp</button>
+    </div>
+  </div>
+</section>
+
+<!-- CUSTOM ORDER -->
+<section id="custom">
+  <div class="section-head">
+    <div class="section-label">Flexible</div>
+    <div class="section-title">Custom POP Amount</div>
+    <p class="section-sub">Need a specific number? Enter any amount and get an instant price.</p>
+  </div>
+  <div class="custom-box">
+    <label for="pop-input">Enter POP Amount</label>
+    <input type="number" id="pop-input" placeholder="e.g. 35000" min="1000" oninput="calcPrice()">
+    <label for="uid-input">Your PUBG ID (optional)</label>
+    <input type="text" id="uid-input" placeholder="e.g. 5123456789">
+    <div class="price-display">
+      <span class="label">Estimated Price</span>
+      <span class="amount" id="price-out">—</span>
+    </div>
+    <button class="btn-primary" style="width:100%;justify-content:center;display:flex;gap:8px;align-items:center;" onclick="sendCustomOrder()">
+      📲 Order on WhatsApp
+    </button>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="section-head">
+    <div class="section-label">Process</div>
+    <div class="section-title">How It Works</div>
+    <p class="section-sub">Three steps and you're done. No login, no forms — just fast delivery.</p>
+  </div>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">01</div>
+      <div class="step-icon">🎯</div>
+      <h3>Choose Package</h3>
+      <p>Pick a fixed bundle or enter your custom POP amount and get an instant price.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <div class="step-icon">💬</div>
+      <h3>Message Us</h3>
+      <p>Hit the WhatsApp button. Share your PUBG ID and confirm your order with us.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <div class="step-icon">💸</div>
+      <h3>Pay & Receive</h3>
+      <p>Pay via JazzCash, EasyPaisa, or bank. POP delivered to your account instantly.</p>
+    </div>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section id="reviews">
+  <div class="section-head">
+    <div class="section-label">Testimonials</div>
+    <div class="section-title">What Players Say</div>
+  </div>
+  <div class="reviews-track-wrapper">
+    <div class="reviews-track" id="track"></div>
+  </div>
+</section>
+
+<!-- PAYMENT -->
+<section id="payment">
+  <div class="section-head">
+    <div class="section-label">Payment Methods</div>
+    <div class="section-title">We Accept</div>
+    <p class="section-sub">Safe, fast, and local payment options for Pakistan.</p>
+  </div>
+  <div class="payment-grid">
+    <div class="payment-card"><div class="payment-icon">🟠</div><div><div class="payment-name">JazzCash</div><div class="payment-type">Mobile Wallet</div></div></div>
+    <div class="payment-card"><div class="payment-icon">🟢</div><div><div class="payment-name">EasyPaisa</div><div class="payment-type">Mobile Wallet</div></div></div>
+    <div class="payment-card"><div class="payment-icon">🏦</div><div><div class="payment-name">Bank Transfer</div><div class="payment-type">All Banks</div></div></div>
+    <div class="payment-card"><div class="payment-icon">💳</div><div><div class="payment-name">Debit / Credit</div><div class="payment-type">Visa / Mastercard</div></div></div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <a class="nav-logo" href="#">POP<span style="color:var(--text)">ZONE</span></a>
+      <p>Pakistan's fastest PUBG Popularity delivery service. Trusted by thousands of players.</p>
+    </div>
+    <div class="footer-links">
+      <h4>Navigation</h4>
+      <ul>
+        <li><a href="#packages">Packages</a></li>
+        <li><a href="#custom">Custom Order</a></li>
+        <li><a href="#how">How It Works</a></li>
+        <li><a href="#reviews">Reviews</a></li>
+      </ul>
+    </div>
+    <div class="footer-links">
+      <h4>Support</h4>
+      <ul>
+        <li><a href="#">WhatsApp Us</a></li>
+        <li><a href="#">Privacy Policy</a></li>
+        <li><a href="#">Refund Policy</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 POPZONE — All rights reserved.</p>
+    <div class="socials">
+      <a href="#" title="WhatsApp">📱</a>
+      <a href="#" title="Instagram">📸</a>
+      <a href="#" title="Facebook">📘</a>
+    </div>
+  </div>
+</footer>
+
+<!-- WhatsApp Float -->
+<a class="wa-float" href="#" onclick="orderWhatsApp('General Inquiry'); return false;" title="Chat on WhatsApp">💬</a>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── NAVBAR SCROLL ───
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 60);
+});
+
+// ─── PRICE CALCULATION ───
+const RATE = 0.018; // Rs per 1 POP
+function calcPrice() {
+  const v = parseInt(document.getElementById('pop-input').value) || 0;
+  const el = document.getElementById('price-out');
+  el.textContent = v >= 1000 ? 'Rs. ' + Math.round(v * RATE) : '—';
+}
+
+// ─── WHATSAPP ORDER ───
+const WA_NUMBER = '923001234567'; // replace with your number
+function orderWhatsApp(pkg) {
+  const uid = document.getElementById('uid-input')?.value || '';
+  const msg = uid
+    ? `Hi! I want to order: *${pkg}*\nMy PUBG ID: ${uid}`
+    : `Hi! I want to order: *${pkg}*`;
+  window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+  showToast('Opening WhatsApp...');
+}
+function sendCustomOrder() {
+  const pop = document.getElementById('pop-input').value;
+  const uid = document.getElementById('uid-input').value;
+  if (!pop || pop < 1000) { showToast('Enter at least 1,000 POP'); return; }
+  const price = Math.round(pop * RATE);
+  const msg = `Hi! I want a *Custom POP order*:\nAmount: ${Number(pop).toLocaleString()} POP\nPrice: Rs. ${price}${uid ? '\nPUBG ID: '+uid : ''}`;
+  window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+}
+
+// ─── TOAST ───
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ─── REVIEWS ───
+const reviews = [
+  { text: "Got 25K POP in literally 8 minutes. Insane speed, will order again!", author: "Zaid K.", meta: "Verified Buyer · 25K Package", stars: 5 },
+  { text: "Tried 3 other sellers, all scams. POPZONE is the real deal. Legit and fast.", author: "Hamza R.", meta: "Verified Buyer · 100K Package", stars: 5 },
+  { text: "Ordered custom 35K POP, price was fair and delivery was quick. Recommended!", author: "Ali M.", meta: "Verified Buyer · Custom Order", stars: 5 },
+  { text: "Easy payment via JazzCash and POP received super fast. Love this service.", author: "Usman T.", meta: "Verified Buyer · 50K Package", stars: 5 },
+  { text: "Excellent service. Very professional on WhatsApp too, answered all my questions.", author: "Bilal S.", meta: "Verified Buyer · 10K Package", stars: 5 },
+  { text: "No registration needed, just message and done. The simplest top-up service ever.", author: "Ahmed F.", meta: "Verified Buyer · 25K Package", stars: 5 },
+];
+const track = document.getElementById('track');
+[...reviews, ...reviews].forEach(r => {
+  const el = document.createElement('div');
+  el.className = 'review-card';
+  el.innerHTML = `<div class="review-stars">${'★'.repeat(r.stars)}</div>
+    <p class="review-text">"${r.text}"</p>
+    <div class="review-author">${r.author}</div>
+    <div class="review-meta">${r.meta}</div>`;
+  track.appendChild(el);
+});
+
+// ─── SCROLL REVEAL ───
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.style.opacity = 1; e.target.style.transform = 'translateY(0)'; }
+  });
+}, { threshold: 0.1 });
+document.querySelectorAll('.pkg-card, .step, .payment-card').forEach(el => {
+  el.style.opacity = 0; el.style.transform = 'translateY(20px)';
+  el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+  obs.observe(el);
+});
+</script>
+</body>
+</html>
